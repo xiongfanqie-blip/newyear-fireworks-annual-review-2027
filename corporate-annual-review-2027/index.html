@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2026 企业年度回顾烟花盛典 · ai熊番茄</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('capture') === '1') {
+          document.documentElement.classList.add('capture-mode');
+        }
+        if (params.get('autostart') === '1') {
+          document.documentElement.classList.add('autostart-mode');
+        }
+        if (params.get('nobrand') === '1') {
+          document.documentElement.classList.add('no-brand');
+        }
+      })();
+    </script>
+  </head>
+  <body class="profile-corporate">
+    <div id="canvas-container"></div>
+
+    <!-- Top-left permanent brand badge (strictly lowercase ai + 熊番茄) -->
+    <div id="brand-badge"><span class="brand-dot" aria-hidden="true"></span>ai熊番茄</div>
+
+    <!-- Top-center subtle live drone camera phase pill -->
+    <div id="drone-phase-pill" role="status" aria-live="polite" aria-hidden="true"></div>
+
+    <!-- Start overlay -->
+    <div id="start-overlay">
+      <div class="start-card">
+        <div class="start-kicker">2026 企业年度盛典</div>
+        <button id="btn-start-show" type="button">
+          <span class="start-pulse" aria-hidden="true"></span>
+          <span>2026 企业年度盛典 · 点击开启年度回顾</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom-left compact HUD bar -->
+    <div id="hud-bar" role="region" aria-label="企业年度回顾控制栏">
+      <div class="hud-row hud-controls">
+        <button id="btn-play" class="hud-btn hud-btn-primary" type="button" title="播放 / 暂停 (Space)">
+          播放
+        </button>
+        <button id="btn-replay" class="hud-btn" type="button" title="从头重播 (R)">
+          重播
+        </button>
+        <button id="btn-freeze" class="hud-btn" type="button" title="定格子弹时间鉴赏 (P)">
+          P 定格鉴赏
+        </button>
+        <button id="btn-mute" class="hud-btn" type="button" title="开关音乐与音效 (M)">
+          音乐: 开
+        </button>
+
+        <div class="hud-divider" aria-hidden="true"></div>
+
+        <div class="hud-chapters" role="group" aria-label="企业年度回顾六幕章节">
+          <button class="chapter-btn" type="button" data-chapter-id="opening" data-time="0">① 开场 0s</button>
+          <button class="chapter-btn" type="button" data-chapter-id="logo" data-time="6">② Logo 6s</button>
+          <button class="chapter-btn" type="button" data-chapter-id="metrics" data-time="12">③ 年度数据 12s</button>
+          <button class="chapter-btn" type="button" data-chapter-id="milestones" data-time="24">④ 大事记 24s</button>
+          <button class="chapter-btn" type="button" data-chapter-id="team" data-time="40">⑤ 团队荣誉 40s</button>
+          <button class="chapter-btn" type="button" data-chapter-id="future" data-time="50">⑥ 展望2027 50s</button>
+        </div>
+
+        <div class="hud-divider" aria-hidden="true"></div>
+
+        <button id="btn-drone-preview" class="hud-btn hud-btn-drone" type="button" title="一键开启无人机电影运镜全景预览">
+          🚁 运镜预览
+        </button>
+        <button id="btn-customize" class="hud-btn hud-btn-gold" type="button" title="打开企业全自由配置面板">
+          ⚙️ 自由配置
+        </button>
+      </div>
+
+      <div class="hud-row hud-timeline">
+        <input
+          id="timeline-slider"
+          type="range"
+          min="0"
+          max="60"
+          step="0.05"
+          value="0"
+          aria-label="时间轴进度"
+        />
+        <span id="time-label">00:00 / 01:00</span>
+        <span class="hint-pill">点击夜空自由放烟花 · H 隐藏界面</span>
+      </div>
+    </div>
+
+    <!-- Right-side dark-glassmorphic full-freedom corporate customizer drawer -->
+    <aside id="customizer-drawer" role="dialog" aria-label="企业年度回顾 · 全自由配置" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-title">⚙️ 企业年度回顾 · 全自由配置</div>
+        <button id="btn-close-customizer" class="drawer-close" type="button" aria-label="关闭配置面板">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- 1. 配置方案与行业模板 -->
+        <section class="drawer-section">
+          <div class="drawer-section-head">
+            <div class="drawer-section-title">1. 配置方案与行业模板</div>
+            <span class="drawer-helper">支持 JSON 一键导入导出</span>
+          </div>
+
+          <div class="json-action-row">
+            <button id="btn-export-json" class="drawer-btn drawer-btn-accent" type="button">💾 导出配置 JSON</button>
+            <button id="btn-import-json" class="drawer-btn" type="button">📂 导入配置 JSON</button>
+            <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+          </div>
+
+          <div class="slot-group-label">行业快速预设</div>
+          <div class="industry-preset-grid" role="group" aria-label="行业风格预设">
+            <button class="industry-chip active" type="button" data-industry="tech">科技互联网</button>
+            <button class="industry-chip" type="button" data-industry="industry">制造实业</button>
+            <button class="industry-chip" type="button" data-industry="finance">金融地产</button>
+            <button class="industry-chip" type="button" data-industry="eco">新能源文旅</button>
+          </div>
+        </section>
+
+        <!-- 2. 品牌 Logo 粒子化 -->
+        <section class="drawer-section">
+          <div class="drawer-section-head">
+            <div class="drawer-section-title">2. 品牌 Logo 粒子化</div>
+            <span class="drawer-helper">第 2 幕与终章呈现</span>
+          </div>
+
+          <label class="field-group" for="input-company">
+            <span class="field-label">公司名称</span>
+            <input id="input-company" class="drawer-input" type="text" value="某某科技" maxlength="20" placeholder="留空隐藏" />
+          </label>
+
+          <label class="checkbox-row" for="toggle-show-logo">
+            <input id="toggle-show-logo" type="checkbox" checked />
+            <span>显示第 2 幕与终章 Logo 粒子</span>
+          </label>
+
+          <div class="media-btn-row media-btn-row-2">
+            <button id="btn-upload-logo" class="drawer-btn drawer-btn-accent" type="button">+ 上传透明底 Logo</button>
+            <button id="btn-clear-logo" class="drawer-btn drawer-btn-ghost" type="button">恢复行业徽标</button>
+            <input id="input-corp-logo" type="file" accept="image/png,image/svg+xml,image/webp,image/*" hidden />
+          </div>
+          <span id="corp-logo-status" class="drawer-helper">当前：行业几何徽标</span>
+        </section>
+
+        <!-- 3. 各幕主 / 副标题（留空即隐藏） -->
+        <section class="drawer-section">
+          <div class="drawer-section-head">
+            <div class="drawer-section-title">3. 各幕主 / 副标题</div>
+            <span class="drawer-helper">留空即隐藏</span>
+          </div>
+
+          <div class="slot-group-label">① 开场序幕</div>
+          <div class="form-grid-2">
+            <label class="field-group" for="input-opening-title">
+              <span class="field-label">主标题</span>
+              <input id="input-opening-title" class="drawer-input" type="text" value="2026 · 我们一起走过" maxlength="20" placeholder="留空即隐藏" />
+            </label>
+            <label class="field-group" for="input-opening-sub">
+              <span class="field-label">副标题</span>
+              <input id="input-opening-sub" class="drawer-input" type="text" value="年度盛典 · 智启未来" maxlength="20" placeholder="留空即隐藏" />
+            </label>
+          </div>
+
+          <div class="slot-group-label">④ 大事记顶栏</div>
+          <div class="form-grid-2">
+            <label class="field-group" for="input-milestones-title">
+              <span class="field-label">顶栏主标题</span>
+              <input id="input-milestones-title" class="drawer-input" type="text" value="2026 · 年度大事记" maxlength="20" placeholder="留空即隐藏" />
+            </label>
+            <label class="field-group" for="input-milestones-sub">
+              <span class="field-label">顶栏副标题</span>
+              <input id="input-milestones-sub" class="drawer-input" type="text" value="某某科技" maxlength="20" placeholder="留空即隐藏" />
+            </label>
+          </div>
+
+          <div class="slot-group-label">⑤ 团队与荣誉</div>
+          <div class="form-grid-2">
+            <label class="field-group" for="input-team-title">
+              <span class="field-label">致敬主标题</span>
+              <input id="input-team-title" class="drawer-input" type="text" value="感谢每一位奋斗者" maxlength="18" placeholder="留空即隐藏" />
+            </label>
+            <label class="field-group" for="input-team-sub">
+              <span class="field-label">致敬副标题</span>
+              <input id="input-team-sub" class="drawer-input" type="text" value="致敬并肩同行的 2026" maxlength="20" placeholder="留空即隐藏" />
+            </label>
+          </div>
+
+          <div class="slot-group-label">⑥ 展望终章</div>
+          <div class="form-grid-2">
+            <label class="field-group" for="input-future-title">
+              <span class="field-label">展望主标题</span>
+              <input id="input-future-title" class="drawer-input" type="text" value="2027 · 再启新程" maxlength="18" placeholder="留空即隐藏" />
+            </label>
+            <label class="field-group" for="input-slogan">
+              <span class="field-label">企业 Slogan</span>
+              <input id="input-slogan" class="drawer-input" type="text" value="同心聚力 · 智领未来" maxlength="22" placeholder="留空即隐藏" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. 年度核心数据 KPI（自由增删改） -->
+        <section class="drawer-section">
+          <div class="drawer-section-head">
+            <div class="drawer-section-title">4. 年度核心数据 KPI（1–8 组）</div>
+            <button id="btn-add-metric" class="drawer-mini-action" type="button">+ 添加指标</button>
+          </div>
+          <div id="corp-metrics-list" class="corp-metrics-list" aria-label="年度核心数据指标列表"></div>
+        </section>
+
+        <!-- 5. 年度大事记逐条编辑（改字 / 换图 / 换视频 / 增删） -->
+        <section class="drawer-section">
+          <div class="drawer-section-head">
+            <div class="drawer-section-title">5. 年度大事记（改字 / 换图 / 增删）</div>
+            <button id="btn-add-milestone" class="drawer-mini-action" type="button">+ 新增大事记</button>
+          </div>
+          <div class="drawer-helper">支持逐条改字、上传图片或 MP4/WebM 视频</div>
+
+          <div class="chip-row-3" role="group" aria-label="大事记展示模式">
+            <button class="mode-chip memory-mode-chip active" type="button" data-mode="drift">时光胶片巨幕</button>
+            <button class="mode-chip memory-mode-chip" type="button" data-mode="ribbon">巡礼模式</button>
+            <button class="mode-chip memory-mode-chip" type="button" data-mode="hidden">隐藏</button>
+          </div>
+
+          <div id="corp-milestones-list" class="corp-milestones-list" aria-label="年度大事记编辑列表"></div>
+        </section>
+
+        <!-- 6. 烟花配色主题 -->
+        <section class="drawer-section">
+          <div class="drawer-section-head">
+            <div class="drawer-section-title">6. 烟花配色主题</div>
+          </div>
+
+          <div class="theme-grid" role="group" aria-label="烟花主题预设">
+            <button class="theme-chip active" type="button" data-theme="corp_tech">
+              <span class="theme-dots">
+                <i style="background:#38bdf8"></i><i style="background:#2563eb"></i><i style="background:#f5c451"></i>
+              </span>
+              <span class="theme-name">科技蓝金</span>
+            </button>
+            <button class="theme-chip" type="button" data-theme="corp_industry">
+              <span class="theme-dots">
+                <i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#fde047"></i>
+              </span>
+              <span class="theme-name">中国红金</span>
+            </button>
+            <button class="theme-chip" type="button" data-theme="corp_finance">
+              <span class="theme-dots">
+                <i style="background:#e8c574"></i><i style="background:#d4af37"></i><i style="background:#cbd5e1"></i>
+              </span>
+              <span class="theme-name">黑金香槟</span>
+            </button>
+            <button class="theme-chip" type="button" data-theme="corp_eco">
+              <span class="theme-dots">
+                <i style="background:#10b981"></i><i style="background:#06b6d4"></i><i style="background:#fbbf24"></i>
+              </span>
+              <span class="theme-name">墨绿流金</span>
+            </button>
+            <button class="theme-chip" type="button" data-theme="classic">
+              <span class="theme-dots">
+                <i style="background:#ffd166"></i><i style="background:#ff3ea5"></i><i style="background:#7d6bff"></i>
+              </span>
+              <span class="theme-name">经典盛典</span>
+            </button>
+            <button class="theme-chip" type="button" data-theme="custom">
+              <span class="theme-dots theme-dots-custom">
+                <i id="dot-custom-primary" style="background:#38bdf8"></i>
+                <i id="dot-custom-secondary" style="background:#2563eb"></i>
+                <i id="dot-custom-accent" style="background:#f5c451"></i>
+              </span>
+              <span class="theme-name">自由配色</span>
+            </button>
+          </div>
+
+          <div id="custom-colors-row">
+            <label class="color-picker-item" for="input-color-primary">
+              <span>主色</span>
+              <input id="input-color-primary" type="color" value="#38bdf8" />
+            </label>
+            <label class="color-picker-item" for="input-color-secondary">
+              <span>辅色</span>
+              <input id="input-color-secondary" type="color" value="#2563eb" />
+            </label>
+            <label class="color-picker-item" for="input-color-accent">
+              <span>鎏金</span>
+              <input id="input-color-accent" type="color" value="#f5c451" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 7. 实景背景与氛围开关 -->
+        <section class="drawer-section">
+          <div class="drawer-section-head">
+            <div class="drawer-section-title">7. 实景背景与氛围开关</div>
+            <span class="drawer-helper">Shift + 点击夜空放愿景灯</span>
+          </div>
+
+          <div class="bg-preset-grid" role="group" aria-label="实景背景预设">
+            <button class="bg-preset-chip active" type="button" data-bg-preset="cbd_skyline">CBD 总部夜景</button>
+            <button class="bg-preset-chip" type="button" data-bg-preset="tech_campus">科技园湖景</button>
+            <button class="bg-preset-chip" type="button" data-bg-preset="industry_park">智造基地</button>
+            <button class="bg-preset-chip" type="button" data-bg-preset="default">经典海湾</button>
+          </div>
+
+          <div class="media-btn-row media-btn-row-2">
+            <button id="btn-upload-bg" class="drawer-btn drawer-btn-accent" type="button">+ 上传背景图片/视频</button>
+            <button id="btn-clear-bg" class="drawer-btn drawer-btn-ghost" type="button">恢复默认海湾</button>
+            <input id="input-bg-media" type="file" accept="image/*,video/*" hidden />
+          </div>
+
+          <div class="chip-row-2" role="group" aria-label="背景融合模式">
+            <button class="mode-chip bg-mode-chip active" type="button" data-bg-mode="sky">海湾融合(带倒影)</button>
+            <button class="mode-chip bg-mode-chip" type="button" data-bg-mode="fullscreen">全屏背景</button>
+          </div>
+          <div id="bg-media-status" class="drawer-helper">当前：CBD 总部夜景（支持上传图片或 MP4/WebM 视频）</div>
+
+          <label class="dim-slider-row" for="input-bg-dim">
+            <span id="bg-dim-label" class="field-label">氛围压暗 8%</span>
+            <input id="input-bg-dim" type="range" min="0" max="85" step="1" value="8" />
+          </label>
+
+          <label class="checkbox-row" for="toggle-lanterns">
+            <input id="toggle-lanterns" type="checkbox" />
+            <span>开启 3D 愿景灯 / 孔明灯</span>
+          </label>
+
+          <label class="checkbox-row" for="toggle-drone-cam">
+            <input id="toggle-drone-cam" type="checkbox" checked />
+            <span>🚁 开启无人机电影运镜</span>
+          </label>
+
+          <button id="btn-launch-lantern" class="drawer-btn drawer-btn-accent" type="button">
+            🏮 放飞一盏愿景灯
+          </button>
+        </section>
+      </div>
+
+      <!-- 8. Drawer Footer -->
+      <div class="drawer-footer">
+        <div id="copy-toast" role="status" aria-live="polite">已更新配置！</div>
+        <div class="drawer-actions">
+          <button id="btn-apply-custom" class="drawer-btn drawer-btn-primary" type="button">✨ 应用并重播</button>
+          <button id="btn-copy-link" class="drawer-btn" type="button">🔗 复制分享链接</button>
+          <button id="btn-reset-custom" class="drawer-btn drawer-btn-ghost" type="button">恢复行业默认</button>
+        </div>
+      </div>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
